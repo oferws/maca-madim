@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>בחירת מדים ומספר שחקן - מכ"א אשקלון</title>
+  <style>
+    :root {
+      --yellow: #facc15;
+      --yellow-dark: #eab308;
+      --black: #111827;
+      --bg: #f3f4f6;
+      --text: #111827;
+      --muted: #6b7280;
+      --taken-bg: #e5e7eb;
+      --taken-text: #9ca3af;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      height: fit-content;
+    }
+
+    .header {
+      background: var(--black);
+      color: #ffffff;
+      padding: 20px;
+      text-align: center;
+      border-bottom: 5px solid var(--yellow);
+    }
+    .header h1 { margin: 0; font-size: 1.4rem; color: var(--yellow); }
+    .header p { margin: 6px 0 0; font-size: 0.9rem; color: #d1d5db; }
+
+    .content { padding: 20px; }
+
+    .step { display: none; }
+    .step.active { display: block; }
+
+    label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem; }
+
+    input[type="tel"], select {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1.05rem;
+      border: 2px solid #d1d5db;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #fff;
+    }
+    input[type="tel"]:focus, select:focus { border-color: var(--black); }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      margin-top: 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-primary { background: var(--black); color: var(--yellow); }
+    .btn-primary:hover { background: #000000; }
+    .btn-primary:disabled { background: #9ca3af; color: #f3f4f6; cursor: not-allowed; }
+    .btn-outline {
+      background: #ffffff;
+      color: var(--black);
+      border: 2px solid var(--black);
+      margin-top: 12px;
+    }
+    .btn-outline:hover { background: #fefce8; }
+    .btn-secondary { background: #e5e7eb; color: var(--black); margin-top: 10px; }
+
+    .player-card {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .player-name { font-size: 1.15rem; font-weight: 700; }
+    .player-group {
+      background: var(--black);
+      color: var(--yellow);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 16px 0 10px;
+      flex-wrap: wrap;
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+    .dot-free { background: #ffffff; border: 2px solid var(--black); }
+    .dot-selected { background: var(--yellow); border: 2px solid var(--black); }
+    .dot-taken { background: var(--taken-bg); border: 1px solid #d1d5db; }
+
+    .numbers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 4px;
+    }
+
+    .num-btn {
+      padding: 10px 0;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 2px solid var(--black);
+      background: #ffffff;
+      color: var(--black);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .num-btn:hover:not(:disabled) { background: #fef9c3; }
+    .num-btn.selected {
+      background: var(--yellow);
+      color: var(--black);
+      box-shadow: 0 0 0 2px var(--black);
+      transform: scale(1.05);
+    }
+    .num-btn:disabled {
+      background: var(--taken-bg);
+      color: var(--taken-text);
+      border-color: #d1d5db;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-top: 14px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      display: none;
+    }
+    .alert.error { background: #fee2e2; color: var(--danger); border: 1px solid #fca5a5; display: block; }
+    .alert.success { background: #dcfce7; color: var(--success); border: 1px solid #86efac; display: block; }
+
+    .summary-box {
+      text-align: center;
+      padding: 20px 10px;
+    }
+    .summary-box .big-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: var(--black);
+      color: var(--yellow);
+      font-size: 2.4rem;
+      font-weight: 800;
+      margin: 12px 0;
+      border: 4px solid var(--yellow);
+    }
+
+    .loader {
+      text-align: center;
+      padding: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>מכ"א אשקלון – בחירת מדים</h1>
+    <p>בחירת מידת חליפה ומספר שחקן להדפסה</p>
+  </div>
+
+  <div class="content">
+    <div id="step1" class="step active">
+      <label for="idInput">הזינו מספר תעודת זהות של השחקן/ית:</label>
+      <input type="tel" id="idInput" inputmode="numeric" maxlength="9" placeholder="לדוגמה: 325418902" autocomplete="off">
+      <button id="btnSearch" class="btn btn-primary" onclick="searchPlayer()">המשך לבחירת מדים</button>
+      <div id="alertStep1" class="alert"></div>
+    </div>
+
+    <div id="step2" class="step">
+      <div class="player-card">
+        <span class="player-name" id="displayPlayerName"></span>
+        <span class="player-group" id="displayPlayerGroup"></span>
+      </div>
+
+      <label for="sizeSelect">1. בחירת מידת חליפה:</label>
+      <select id="sizeSelect"></select>
+
+      <label style="margin-top: 18px;">2. בחירת מספר שחקן (פנויים בקבוצה):</label>
+      <div class="legend">
+        <div class="legend-item"><span class="dot dot-free"></span> פנוי</div>
+        <div class="legend-item"><span class="dot dot-selected"></span> הבחירה שלך</div>
+        <div class="legend-item"><span class="dot dot-taken"></span> תפוס</div>
+      </div>
+
+      <div id="numbersGrid" class="numbers-grid"></div>
+
+      <div id="alertStep2" class="alert"></div>
+      <button id="btnSave" class="btn btn-primary" onclick="submitSelection()">אישור ושמירת בחירה</button>
+      <button class="btn btn-secondary" onclick="resetToStep1()">חזרה / בחירה לשחקן נוסף</button>
+    </div>
+
+    <div id="step3" class="step">
+      <div class="summary-box">
+        <h2 id="summaryHeading" style="margin: 0; color: var(--success);">הבחירה נקלטה בהצלחה!</h2>
+        <p id="summaryPlayerText" style="font-size: 1.05rem; margin-top: 8px;"></p>
+        <div class="big-num" id="summaryNumber"></div>
+        <p style="font-size: 1.1rem; font-weight: 700; margin: 4px 0;">מידת חליפה: <span id="summarySize"></span></p>
+        <p id="summarySubtext" style="font-size: 0.85rem; color: var(--muted); margin-top: 14px;">
+          מומלץ לבצע צילום מסך לשמירה.
+        </p>
+        <button id="btnEditSelection" class="btn btn-outline" onclick="editCurrentSelection()" style="display: none;">שנה בחירה</button>
+        <button class="btn btn-secondary" onclick="resetToStep1()">בחירה עבור אח/שחקן נוסף</button>
+      </div>
+    </div>
+
+    <div id="loader" class="loader">טוען נתונים...</div>
+  </div>
+</div>
+
+<script>
+  // === הדבק כאן את כתובת ה-Web App מ-Google Apps Script ===
+  const API_URL = 'https://script.google.com/macros/s/AKfycbx-b3qYIeQgOIeroQdN0KJ22C_0OGzE6riV5_W747z6TH2WE7bYTZbvNhH2mpK94ty9/exec';
+
+  let lastResponse = null;
+  let currentPlayer = null;
+  let selectedNumber = null;
+
+  /**
+   * פונקציית עזר לתקשורת מול שרת Apps Script (ללא בעיות CORS)
+   */
+  async function callApi(payload) {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: {
+        // שימוש ב-text/plain מונע בקשת OPTIONS מקדימה (Preflight) שנחסמת ב-Apps Script
+        'Content-Type': 'text/plain;charset=utf-8'
+      },
+      body: JSON.stringify(payload)
+    });
+    if (!response.ok) {
+      throw new Error('HTTP error ' + response.status);
+    }
+    return await response.json();
+  }
+
+  function showStep(stepNum) {
+    document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+    document.getElementById('step' + stepNum).classList.add('active');
+  }
+
+  function setLoader(show) {
+    document.getElementById('loader').style.display = show ? 'block' : 'none';
+  }
+
+  function showAlert(stepId, msg, type) {
+    const el = document.getElementById(stepId);
+    el.textContent = msg;
+    el.className = 'alert ' + type;
+  }
+
+  function clearAlerts() {
+    document.querySelectorAll('.alert').forEach(el => {
+      el.className = 'alert';
+      el.textContent = '';
+    });
+  }
+
+  async function searchPlayer(openEditDirectly = false) {
+    clearAlerts();
+    const idVal = document.getElementById('idInput').value.trim();
+    if (!idVal) {
+      showAlert('alertStep1', 'נא להזין מספר תעודת זהות.', 'error');
+      return;
+    }
+
+    document.getElementById('btnSearch').disabled = true;
+    setLoader(true);
+
+    try {
+      const res = await callApi({ action: 'getPlayerAndNumbers', idInput: idVal });
+      setLoader(false);
+      document.getElementById('btnSearch').disabled = false;
+
+      if (!res.success) {
+        showAlert('alertStep1', res.message, 'error');
+        return;
+      }
+
+      lastResponse = res;
+      currentPlayer = res.player;
+
+      if (currentPlayer.currentNumber !== null && !openEditDirectly) {
+        renderSummary(
+          currentPlayer.name,
+          currentPlayer.group,
+          currentPlayer.currentSize,
+          currentPlayer.currentNumber,
+          true,
+          res.allowEdit
+        );
+        showStep(3);
+        return;
+      }
+
+      renderStep2(res);
+      showStep(2);
+    } catch (err) {
+      setLoader(false);
+      document.getElementById('btnSearch').disabled = false;
+      showAlert('alertStep1', 'אירעה שגיאת תקשורת. נא לנסות שוב.', 'error');
+    }
+  }
+
+  function editCurrentSelection() {
+    if (!lastResponse) return;
+    searchPlayer(true);
+  }
+
+  function renderStep2(res) {
+    document.getElementById('displayPlayerName').textContent = res.player.name;
+    document.getElementById('displayPlayerGroup').textContent = res.player.group;
+
+    const select = document.getElementById('sizeSelect');
+    select.innerHTML = '<option value="">-- בחרו מידה --</option>';
+    res.sizes.forEach(size => {
+      const opt = document.createElement('option');
+      opt.value = size;
+      opt.textContent = size;
+      if (res.player.currentSize === size) opt.selected = true;
+      select.appendChild(opt);
+    });
+
+    selectedNumber = res.player.currentNumber;
+    const grid = document.getElementById('numbersGrid');
+    grid.innerHTML = '';
+    const takenSet = new Set(res.takenNumbers);
+
+    for (let n = res.minNumber; n <= res.maxNumber; n++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'num-btn';
+      btn.textContent = n;
+
+      if (takenSet.has(n)) {
+        btn.disabled = true;
+      } else {
+        if (selectedNumber === n) btn.classList.add('selected');
+        btn.onclick = function() {
+          document.querySelectorAll('.num-btn.selected').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          selectedNumber = n;
+          clearAlerts();
+        };
+      }
+      grid.appendChild(btn);
+    }
+  }
+
+  async function submitSelection() {
+    clearAlerts();
+    const sizeVal = document.getElementById('sizeSelect').value;
+
+    if (!sizeVal) {
+      showAlert('alertStep2', 'נא לבחור מידת חליפה.', 'error');
+      return;
+    }
+    if (selectedNumber === null) {
+      showAlert('alertStep2', 'נא לבחור מספר שחקן מהלוח.', 'error');
+      return;
+    }
+
+    document.getElementById('btnSave').disabled = true;
+    setLoader(true);
+
+    try {
+      const res = await callApi({
+        action: 'saveSelection',
+        idInput: currentPlayer.id,
+        selectedSize: sizeVal,
+        selectedNumber: selectedNumber
+      });
+
+      setLoader(false);
+      document.getElementById('btnSave').disabled = false;
+
+      if (!res.success) {
+        showAlert('alertStep2', res.message, 'error');
+        if (res.numberTaken) {
+          searchPlayer(true);
+        }
+        return;
+      }
+
+      currentPlayer.currentSize = res.savedSize;
+      currentPlayer.currentNumber = res.savedNumber;
+
+      renderSummary(
+        currentPlayer.name,
+        currentPlayer.group,
+        res.savedSize,
+        res.savedNumber,
+        false,
+        lastResponse ? lastResponse.allowEdit : true
+      );
+      showStep(3);
+    } catch (err) {
+      setLoader(false);
+      document.getElementById('btnSave').disabled = false;
+      showAlert('alertStep2', 'אירעה שגיאה בשמירה. נא לנסות שוב.', 'error');
+    }
+  }
+
+  function renderSummary(name, group, size, number, isReturningView, allowEdit) {
+    const heading = document.getElementById('summaryHeading');
+    const subtext = document.getElementById('summarySubtext');
+    const editBtn = document.getElementById('btnEditSelection');
+
+    if (isReturningView) {
+      heading.textContent = 'הבחירה השמורה עבור השחקן';
+      heading.style.color = 'var(--black)';
+      subtext.textContent = allowEdit
+        ? 'כבר בוצעה בחירה עבור שחקן זה. ניתן לעדכן אותה בלחיצה על הכפתור מטה.'
+        : 'כבר בוצעה בחירה עבור שחקן זה והיא נעולה לעריכה. לשינויים יש לפנות להנהלת המועדון.';
+    } else {
+      heading.textContent = 'הבחירה נקלטה בהצלחה!';
+      heading.style.color = 'var(--success)';
+      subtext.textContent = 'מומלץ לבצע צילום מסך לשמירה.';
+    }
+
+    editBtn.style.display = allowEdit ? 'block' : 'none';
+
+    document.getElementById('summaryPlayerText').textContent = name + ' (' + group + ')';
+    document.getElementById('summaryNumber').textContent = number;
+    document.getElementById('summarySize').textContent = size;
+  }
+
+  function resetToStep1() {
+    clearAlerts();
+    lastResponse = null;
+    currentPlayer = null;
+    selectedNumber = null;
+    document.getElementById('idInput').value = '';
+    showStep(1);
+  }
+
+  document.getElementById('idInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') searchPlayer(false);
+  });
+</script>
+
+</body>
+</html>
