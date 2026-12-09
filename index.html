@@ -169,6 +169,8 @@
       margin-top: 14px;
       font-size: 0.92rem;
       font-weight: 500;
+      line-height: 1.5;
+      white-space: pre-line;
       display: none;
     }
     .alert.error { background: #fee2e2; color: var(--danger); border: 1px solid #fca5a5; display: block; }
@@ -207,12 +209,12 @@
 <div class="container">
   <div class="header">
     <h1>מכ"א אשקלון – בחירת מדים</h1>
-    <p>בחירת מידת חליפה ומספר שחקן להדפסה</p>
+    <p>בחירת מידת חליפה ומספר שחקן</p>
   </div>
 
   <div class="content">
     <div id="step1" class="step active">
-      <label for="idInput">הזינו מספר תעודת זהות של השחקן/ית:</label>
+      <label for="idInput">הזינו מספר תעודת זהות של השחקן:</label>
       <input type="tel" id="idInput" inputmode="numeric" maxlength="9" placeholder="לדוגמה: 325418902" autocomplete="off">
       <button id="btnSearch" class="btn btn-primary" onclick="searchPlayer()">המשך לבחירת מדים</button>
       <div id="alertStep1" class="alert"></div>
@@ -238,7 +240,7 @@
 
       <div id="alertStep2" class="alert"></div>
       <button id="btnSave" class="btn btn-primary" onclick="submitSelection()">אישור ושמירת בחירה</button>
-      <button class="btn btn-secondary" onclick="resetToStep1()">חזרה / בחירה לשחקן נוסף</button>
+      <button class="btn btn-secondary" onclick="resetToStep1()">יציאה ללא שמירה</button>
     </div>
 
     <div id="step3" class="step">
@@ -251,7 +253,7 @@
           מומלץ לבצע צילום מסך לשמירה.
         </p>
         <button id="btnEditSelection" class="btn btn-outline" onclick="editCurrentSelection()" style="display: none;">שנה בחירה</button>
-        <button class="btn btn-secondary" onclick="resetToStep1()">בחירה עבור אח/שחקן נוסף</button>
+        <button class="btn btn-secondary" onclick="resetToStep1()">בחירה עבור שחקן נוסף</button>
       </div>
     </div>
 
@@ -267,14 +269,10 @@
   let currentPlayer = null;
   let selectedNumber = null;
 
-  /**
-   * פונקציית עזר לתקשורת מול שרת Apps Script (ללא בעיות CORS)
-   */
   async function callApi(payload) {
     const response = await fetch(API_URL, {
       method: 'POST',
       headers: {
-        // שימוש ב-text/plain מונע בקשת OPTIONS מקדימה (Preflight) שנחסמת ב-Apps Script
         'Content-Type': 'text/plain;charset=utf-8'
       },
       body: JSON.stringify(payload)
