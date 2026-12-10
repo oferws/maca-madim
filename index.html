@@ -266,23 +266,23 @@
 
         <!-- תצוגה מקדימה של גב החולצה -->
         <div class="jersey-preview" aria-label="תצוגה מקדימה של גב החולצה">
-          <svg viewBox="0 0 240 250" xmlns="http://www.w3.org/2000/svg">
-            <!-- גוף החולצה הצהוב עם גימור צווארון אחורי שטוח -->
-            <path d="M 76 16 L 92 20 Q 120 22 148 20 L 164 16 L 228 54 L 204 102 L 178 86 L 178 234 L 62 234 L 62 86 L 36 102 L 12 54 Z"
+          <svg viewBox="0 0 240 206" xmlns="http://www.w3.org/2000/svg">
+            <!-- גוף החולצה הצהוב מקוצר עם צווארון אחורי שטוח -->
+            <path d="M 76 14 L 92 18 Q 120 20 148 18 L 164 14 L 228 50 L 204 94 L 178 78 L 178 194 L 62 194 L 62 78 L 36 94 L 12 50 Z"
                   fill="#facc15" stroke="#111827" stroke-width="5" stroke-linejoin="round"/>
             <!-- סרט צווארון אחורי שחור שטוח -->
-            <path d="M 90 19 Q 120 23 150 19 L 147 26 Q 120 29 93 26 Z" fill="#111827"/>
+            <path d="M 90 17 Q 120 21 150 17 L 147 24 Q 120 27 93 24 Z" fill="#111827"/>
             <!-- פסי שרוולים שחורים -->
-            <path d="M 224 52 L 201 97 L 206 100 L 229 55 Z" fill="#111827"/>
-            <path d="M 16 52 L 39 97 L 34 100 L 11 55 Z" fill="#111827"/>
+            <path d="M 224 48 L 201 89 L 206 92 L 229 51 Z" fill="#111827"/>
+            <path d="M 16 48 L 39 89 L 34 92 L 11 51 Z" fill="#111827"/>
             <!-- קו תפר כתפיים עדין -->
-            <path d="M 62 86 L 76 16 M 178 86 L 164 16" stroke="#eab308" stroke-width="2" stroke-dasharray="3,3" opacity="0.7"/>
-            <!-- שם השחקן מעל המספר -->
-            <text id="jerseySvgName" x="120" y="88" text-anchor="middle" fill="#111827"
+            <path d="M 62 78 L 76 14 M 178 78 L 164 14" stroke="#eab308" stroke-width="2" stroke-dasharray="3,3" opacity="0.7"/>
+            <!-- שם השחקן קרוב לקצה העליון -->
+            <text id="jerseySvgName" x="120" y="66" text-anchor="middle" fill="#111827"
                   font-size="26" font-weight="900" letter-spacing="0.5"></text>
-            <!-- מספר השחקן -->
-            <text id="jerseySvgNumber" x="120" y="174" text-anchor="middle" fill="#111827"
-                  font-size="80" font-weight="900"></text>
+            <!-- מספר השחקן עם רווח מצומצם מתחת לשם -->
+            <text id="jerseySvgNumber" x="120" y="142" text-anchor="middle" fill="#111827"
+                  font-size="78" font-weight="900"></text>
           </svg>
         </div>
 
@@ -355,212 +355,4 @@
 
     try {
       const res = await callApi({ action: 'getPlayerAndNumbers', idInput: idVal });
-      setLoader(false);
-      document.getElementById('btnSearch').disabled = false;
-
-      if (!res.success) {
-        showAlert('alertStep1', res.message, 'error');
-        return;
-      }
-
-      lastResponse = res;
-      currentPlayer = res.player;
-
-      if (currentPlayer.currentNumber !== null && !openEditDirectly) {
-        renderSummary(
-          currentPlayer.name,
-          currentPlayer.group,
-          currentPlayer.currentSize,
-          currentPlayer.currentNumber,
-          res.allowShirtName ? currentPlayer.currentShirtName : '',
-          true,
-          res.allowEdit
-        );
-        showStep(3);
-        return;
-      }
-
-      renderStep2(res);
-      showStep(2);
-    } catch (err) {
-      setLoader(false);
-      document.getElementById('btnSearch').disabled = false;
-      showAlert('alertStep1', 'אירעה שגיאת תקשורת. נא לנסות שוב.', 'error');
-    }
-  }
-
-  function editCurrentSelection() {
-    if (!lastResponse) return;
-    searchPlayer(true);
-  }
-
-  function renderStep2(res) {
-    document.getElementById('displayPlayerName').textContent = res.player.name;
-    document.getElementById('displayPlayerGroup').textContent = res.player.group;
-
-    const select = document.getElementById('sizeSelect');
-    select.innerHTML = '<option value="">-- בחרו מידה --</option>';
-    res.sizes.forEach(size => {
-      const opt = document.createElement('option');
-      opt.value = size;
-      opt.textContent = size;
-      if (res.player.currentSize === size) opt.selected = true;
-      select.appendChild(opt);
-    });
-
-    const nameContainer = document.getElementById('shirtNameContainer');
-    const nameInput = document.getElementById('shirtNameInput');
-    const numberLabel = document.getElementById('numberStepLabel');
-
-    if (res.allowShirtName) {
-      nameContainer.style.display = 'block';
-      nameInput.value = res.player.currentShirtName || '';
-      numberLabel.textContent = '3. בחירת מספר שחקן (פנויים בקבוצה):';
-    } else {
-      nameContainer.style.display = 'none';
-      nameInput.value = '';
-      numberLabel.textContent = '2. בחירת מספר שחקן (פנויים בקבוצה):';
-    }
-
-    selectedNumber = res.player.currentNumber;
-    const grid = document.getElementById('numbersGrid');
-    grid.innerHTML = '';
-    const takenSet = new Set(res.takenNumbers);
-
-    for (let n = res.minNumber; n <= res.maxNumber; n++) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'num-btn';
-      btn.textContent = n;
-
-      if (takenSet.has(n)) {
-        btn.disabled = true;
-      } else {
-        if (selectedNumber === n) btn.classList.add('selected');
-        btn.onclick = function() {
-          document.querySelectorAll('.num-btn.selected').forEach(b => b.classList.remove('selected'));
-          btn.classList.add('selected');
-          selectedNumber = n;
-          clearAlerts();
-        };
-      }
-      grid.appendChild(btn);
-    }
-  }
-
-  async function submitSelection() {
-    clearAlerts();
-    const sizeVal = document.getElementById('sizeSelect').value;
-    const allowShirtName = lastResponse && lastResponse.allowShirtName;
-    const shirtNameVal = allowShirtName ? document.getElementById('shirtNameInput').value.trim() : '';
-
-    if (!sizeVal) {
-      showAlert('alertStep2', 'נא לבחור מידת חליפה.', 'error');
-      return;
-    }
-    if (allowShirtName && !shirtNameVal) {
-      showAlert('alertStep2', 'נא להקליד את שם הילד שיודפס בגב החולצה.', 'error');
-      return;
-    }
-    if (selectedNumber === null) {
-      showAlert('alertStep2', 'נא לבחור מספר שחקן מהלוח.', 'error');
-      return;
-    }
-
-    document.getElementById('btnSave').disabled = true;
-    setLoader(true);
-
-    try {
-      const res = await callApi({
-        action: 'saveSelection',
-        idInput: currentPlayer.id,
-        selectedSize: sizeVal,
-        selectedNumber: selectedNumber,
-        shirtName: shirtNameVal
-      });
-
-      setLoader(false);
-      document.getElementById('btnSave').disabled = false;
-
-      if (!res.success) {
-        showAlert('alertStep2', res.message, 'error');
-        if (res.numberTaken) {
-          searchPlayer(true);
-        }
-        return;
-      }
-
-      currentPlayer.currentSize = res.savedSize;
-      currentPlayer.currentNumber = res.savedNumber;
-      currentPlayer.currentShirtName = res.savedShirtName || '';
-
-      renderSummary(
-        currentPlayer.name,
-        currentPlayer.group,
-        res.savedSize,
-        res.savedNumber,
-        allowShirtName ? (res.savedShirtName || '') : '',
-        false,
-        lastResponse ? lastResponse.allowEdit : true
-      );
-      showStep(3);
-    } catch (err) {
-      setLoader(false);
-      document.getElementById('btnSave').disabled = false;
-      showAlert('alertStep2', 'אירעה שגיאה בשמירה. נא לנסות שוב.', 'error');
-    }
-  }
-
-  function renderSummary(name, group, size, number, shirtName, isReturningView, allowEdit) {
-    const heading = document.getElementById('summaryHeading');
-    const subtext = document.getElementById('summarySubtext');
-    const editBtn = document.getElementById('btnEditSelection');
-
-    if (isReturningView) {
-      heading.textContent = 'הבחירה השמורה עבור השחקן';
-      heading.style.color = 'var(--black)';
-      subtext.textContent = allowEdit
-        ? 'כבר בוצעה בחירה עבור שחקן זה. ניתן לעדכן אותה בלחיצה על הכפתור מטה.'
-        : 'כבר בוצעה בחירה עבור שחקן זה והיא נעולה לעריכה. לשינויים יש לפנות להנהלת המועדון.';
-    } else {
-      heading.textContent = 'הבחירה נקלטה בהצלחה!';
-      heading.style.color = 'var(--success)';
-      subtext.textContent = 'מומלץ לבצע צילום מסך לשמירה.';
-    }
-
-    editBtn.style.display = allowEdit ? 'block' : 'none';
-
-    document.getElementById('summaryPlayerText').textContent = name + ' (' + group + ')';
-    document.getElementById('summarySize').textContent = size;
-
-    const svgName = document.getElementById('jerseySvgName');
-    const svgNumber = document.getElementById('jerseySvgNumber');
-
-    if (shirtName) {
-      svgName.textContent = shirtName;
-      svgName.setAttribute('font-size', shirtName.length > 10 ? '20' : '26');
-      svgNumber.setAttribute('y', '174');
-    } else {
-      svgName.textContent = '';
-      svgNumber.setAttribute('y', '154');
-    }
-    svgNumber.textContent = number;
-  }
-
-  function resetToStep1() {
-    clearAlerts();
-    lastResponse = null;
-    currentPlayer = null;
-    selectedNumber = null;
-    document.getElementById('idInput').value = '';
-    document.getElementById('shirtNameInput').value = '';
-    showStep(1);
-  }
-
-  document.getElementById('idInput').addEventListener('keypress', function(e) {
-    if (e.key === 'Enter') searchPlayer(false);
-  });
-</script>
-
-</body>
-</html>
+      setLoader(false
