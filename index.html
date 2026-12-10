@@ -267,11 +267,11 @@
         <!-- תצוגה מקדימה של גב החולצה -->
         <div class="jersey-preview" aria-label="תצוגה מקדימה של גב החולצה">
           <svg viewBox="0 0 240 250" xmlns="http://www.w3.org/2000/svg">
-            <!-- גוף החולצה הצהוב -->
-            <path d="M 76 16 L 94 26 Q 120 34 146 26 L 164 16 L 228 54 L 204 102 L 178 86 L 178 234 L 62 234 L 62 86 L 36 102 L 12 54 Z"
+            <!-- גוף החולצה הצהוב עם גימור צווארון אחורי שטוח -->
+            <path d="M 76 16 L 92 20 Q 120 22 148 20 L 164 16 L 228 54 L 204 102 L 178 86 L 178 234 L 62 234 L 62 86 L 36 102 L 12 54 Z"
                   fill="#facc15" stroke="#111827" stroke-width="5" stroke-linejoin="round"/>
-            <!-- צווארון אחורי שחור -->
-            <path d="M 88 22 Q 120 39 152 22 L 146 31 Q 120 45 94 31 Z" fill="#111827"/>
+            <!-- סרט צווארון אחורי שחור שטוח -->
+            <path d="M 90 19 Q 120 23 150 19 L 147 26 Q 120 29 93 26 Z" fill="#111827"/>
             <!-- פסי שרוולים שחורים -->
             <path d="M 224 52 L 201 97 L 206 100 L 229 55 Z" fill="#111827"/>
             <path d="M 16 52 L 39 97 L 34 100 L 11 55 Z" fill="#111827"/>
@@ -279,10 +279,10 @@
             <path d="M 62 86 L 76 16 M 178 86 L 164 16" stroke="#eab308" stroke-width="2" stroke-dasharray="3,3" opacity="0.7"/>
             <!-- שם השחקן מעל המספר -->
             <text id="jerseySvgName" x="120" y="88" text-anchor="middle" fill="#111827"
-                  font-size="21" font-weight="800" letter-spacing="0.5"></text>
+                  font-size="26" font-weight="900" letter-spacing="0.5"></text>
             <!-- מספר השחקן -->
-            <text id="jerseySvgNumber" x="120" y="168" text-anchor="middle" fill="#111827"
-                  font-size="78" font-weight="900"></text>
+            <text id="jerseySvgNumber" x="120" y="174" text-anchor="middle" fill="#111827"
+                  font-size="80" font-weight="900"></text>
           </svg>
         </div>
 
@@ -300,7 +300,6 @@
 </div>
 
 <script>
-  // === הדבק כאן את כתובת ה-Web App מ-Google Apps Script ===
   const API_URL = 'https://script.google.com/macros/s/AKfycbx-b3qYIeQgOIeroQdN0KJ22C_0OGzE6riV5_W747z6TH2WE7bYTZbvNhH2mpK94ty9/exec';
 
   let lastResponse = null;
@@ -409,7 +408,6 @@
       select.appendChild(opt);
     });
 
-    // הצגה/הסתרה של שדה שם הילד בהתאם להגדרת D2
     const nameContainer = document.getElementById('shirtNameContainer');
     const nameInput = document.getElementById('shirtNameInput');
     const numberLabel = document.getElementById('numberStepLabel');
@@ -535,14 +533,13 @@
     document.getElementById('summaryPlayerText').textContent = name + ' (' + group + ')';
     document.getElementById('summarySize').textContent = size;
 
-    // עדכון התצוגה המקדימה של החולצה
     const svgName = document.getElementById('jerseySvgName');
     const svgNumber = document.getElementById('jerseySvgNumber');
 
     if (shirtName) {
       svgName.textContent = shirtName;
-      svgName.setAttribute('font-size', shirtName.length > 10 ? '16' : '21');
-      svgNumber.setAttribute('y', '168');
+      svgName.setAttribute('font-size', shirtName.length > 10 ? '20' : '26');
+      svgNumber.setAttribute('y', '174');
     } else {
       svgName.textContent = '';
       svgNumber.setAttribute('y', '154');
