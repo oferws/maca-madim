@@ -557,18 +557,18 @@
     document.getElementById('summaryPlayerText').textContent = name + ' (' + group + ')';
     document.getElementById('summarySize').textContent = size;
 
-    const svgName = document.getElementById('jerseySvgName');
-    const svgNumber = document.getElementById('jerseySvgNumber');
+    const nameEl = document.getElementById('jerseyNameText');
+    const numberEl = document.getElementById('jerseyNumberText');
 
     if (shirtName) {
-      svgName.textContent = shirtName;
-      svgName.setAttribute('font-size', shirtName.length > 10 ? '20' : '26');
-      svgNumber.setAttribute('y', '142');
+      nameEl.textContent = shirtName;
+      nameEl.style.display = 'block';
+      nameEl.style.fontSize = shirtName.length > 10 ? '1.1rem' : '1.45rem';
     } else {
-      svgName.textContent = '';
-      svgNumber.setAttribute('y', '132');
+      nameEl.textContent = '';
+      nameEl.style.display = 'none';
     }
-    svgNumber.textContent = number;
+    numberEl.textContent = number;
   }
 
   function resetToStep1() {
