@@ -194,6 +194,7 @@
     }
 
     .jersey-preview {
+      position: relative;
       margin: 14px auto;
       width: 220px;
       max-width: 100%;
@@ -203,6 +204,31 @@
       height: auto;
       display: block;
       filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.14));
+    }
+    .jersey-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 14px;
+      pointer-events: none;
+    }
+    .jersey-name-text {
+      color: #111827;
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: 0.3px;
+      margin-bottom: 2px;
+      direction: rtl;
+      unicode-bidi: isolate;
+    }
+    .jersey-number-text {
+      color: #111827;
+      font-size: 4.3rem;
+      font-weight: 900;
+      line-height: 1;
     }
 
     .loader {
@@ -277,13 +303,11 @@
             <path d="M 16 48 L 39 89 L 34 92 L 11 51 Z" fill="#111827"/>
             <!-- קו תפר כתפיים עדין -->
             <path d="M 62 78 L 76 14 M 178 78 L 164 14" stroke="#eab308" stroke-width="2" stroke-dasharray="3,3" opacity="0.7"/>
-            <!-- שם השחקן קרוב לקצה העליון -->
-            <text id="jerseySvgName" x="120" y="66" text-anchor="middle" fill="#111827"
-                  font-size="26" font-weight="900" letter-spacing="0.5"></text>
-            <!-- מספר השחקן עם רווח מצומצם מתחת לשם -->
-            <text id="jerseySvgNumber" x="120" y="142" text-anchor="middle" fill="#111827"
-                  font-size="78" font-weight="900"></text>
           </svg>
+          <div class="jersey-overlay">
+            <div id="jerseyNameText" class="jersey-name-text"></div>
+            <div id="jerseyNumberText" class="jersey-number-text"></div>
+          </div>
         </div>
 
         <p style="font-size: 1.1rem; font-weight: 700; margin: 4px 0;">מידת חליפה: <span id="summarySize"></span></p>
